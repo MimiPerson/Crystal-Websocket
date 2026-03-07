@@ -5,10 +5,8 @@
  * including YouTube integration, voice commands, and song management.
  */
 
-import { promises } from "node:fs";
 import { WebSocketServer, WebSocket } from "ws";
 import { handleSongRequest, Song, SongList } from "../../twitch/redemptions/handlers/SongRequestHandler";
-import { Server } from "node:https";
 import { voiceHandler } from "../../VoiceHandler/voiceHandler";
 import { saveJSON } from "../../utils/data/saveJSON";
 import { readJSON } from "../../utils/data/readJSON";
@@ -151,6 +149,7 @@ let index = 0;
           break;
 
         case "songs.updateList":
+          console.log("songs.updateList", data.data);
           // Update song list and relay to all clients
           log.websocket("Song list update request", { clientId: index });
           const songList: Song[] = data.data || [];

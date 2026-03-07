@@ -13,7 +13,7 @@ export const pngs = [
   { id: "E3", name: "RLG" },
   { id: "F4", name: "HD" },
   { id: "11E", name: "Squishy" },
-  { id: "12F", name: "Squishy rainbow" }
+  {id:"144", name:"JerseyMaid"}
 ];
 
 let currentState: string | null = null;
@@ -29,7 +29,8 @@ const REWARD = {
   RAINBOW: "PNG: Rainbow Hair!",
   SHORT: "PNG: Short Hair!",
   LONG: "PNG: Long Hair!",
-  TOGGLE_GLASSES: "PNG: Toggle Glasses"
+  TOGGLE_GLASSES: "PNG: Toggle Glasses",
+  JERSEY_MAID: "PNG: Jersey Maid"
 } as const;
 
 function isSquishy(name: string): boolean {
@@ -103,6 +104,7 @@ export async function switchPNGHandler(
   if (rewardTitle === REWARD.HD) return VDSetState("HD");
   if (rewardTitle === REWARD.SQUISHY) return VDSetState("Squishy");
   if (rewardTitle === REWARD.FURRY) return VDSetState("F");
+  if (rewardTitle === REWARD.JERSEY_MAID) return VDSetState("JerseyMaid");
 
   // Rainbow behavior
   if (rewardTitle === REWARD.RAINBOW) {

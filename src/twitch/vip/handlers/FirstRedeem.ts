@@ -1,4 +1,5 @@
 import { type EventSubChannelRedemptionAddEvent } from "@twurple/eventsub-base/lib/events/EventSubChannelRedemptionAddEvent";
+import type { BaseApiClient } from "@twurple/api";
 
 import { TwitchClass } from "../../../core";
 import { updateVips } from "../updateVIPs";
@@ -32,7 +33,7 @@ export async function firstRedeem(data: EventSubChannelRedemptionAddEvent) {
 
   const [isFollowed, isModerator] = await apiClient.asUser(
     broadcasterID,
-    async (ctx) => {
+    async (ctx: BaseApiClient) => {
       let isModerator = await ctx.moderation.checkUserMod(
         broadcasterID,
         userID

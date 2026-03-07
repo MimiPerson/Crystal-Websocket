@@ -13,6 +13,9 @@ import { ChatClient } from "@twurple/chat";
 // Import and initialize various modules
 import "../integrations/websocket/websocket";
 import "../integrations/veadotube/websocket";
+import "../integrations/heartrate/heartRateRelay";
+
+// import "../utils/sql/SQLHandler";
 
 // import "../integrations/arduino/arduinoHandler";
 import "../twitch/subathon/subathonHandler";

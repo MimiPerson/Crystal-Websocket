@@ -17,6 +17,8 @@ import { handleSongRequest } from "../../redemptions/handlers/SongRequestHandler
 import { songCheck } from "../commands/songCheck";
 import { dice } from "../commands/dice";
 import { commandHandler } from "../commands/commandHandler";
+import { pieceUpdate } from "../commands/PieceHandle";
+import { alyx } from "../commands/alyx";
 
 /**
  * Main function handler for chat commands
@@ -41,6 +43,8 @@ export async function FunctionHandler(message: ChatMessage) {
         message.userInfo.userName
       );
 
+    case "!alyxify":
+      return alyx(message);
     case "!song":
       // Display current song information
       return songCheck(message);
@@ -48,6 +52,9 @@ export async function FunctionHandler(message: ChatMessage) {
     case "!pieces":
       // Check user's collected pieces/items
       return pieceCheck(message.userInfo.userId);
+
+    case "!pieceupdate":
+      return pieceUpdate(message);
 
     case "!bottom":
       // Display bottom leaderboard or user status

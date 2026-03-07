@@ -1,4 +1,5 @@
 import { EventSubChannelRedemptionAddEvent } from "@twurple/eventsub-base/lib/events/EventSubChannelRedemptionAddEvent";
+import type { BaseApiClient } from "@twurple/api";
 import { promises } from "fs";
 import { TwitchClass, userId } from "../../../core";
 import { User } from "../../../types/userData";
@@ -25,7 +26,7 @@ export async function collectPieceHandler(data: EventSubChannelRedemptionAddEven
         userList[data.userId].pieces += 1;
         userList[data.userId].user = data.userDisplayName;
     } else {
-        const result = await apiClient.asUser(userId, async (ctx) => {
+        const result = await apiClient.asUser(userId, async (ctx: BaseApiClient) => {
             const user = await ctx.users.getUserById(data.userId);
             if (!user) return null;
 
@@ -89,7 +90,7 @@ export async function updateUserData() {
         const pieces = await readJSON('./jsonFiles/collectorList.json') as Array<[string, number]>;
 
         await Promise.all(pieces.map(async (piece) => {
-            const result = await apiClient.asUser(userId, async (ctx) => {
+            const result = await apiClient.asUser(userId, async (ctx: BaseApiClient) => {
                 const user = await ctx.users.getUserByName(piece[0]);
                 if (!user) return null;
 

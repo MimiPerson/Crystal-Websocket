@@ -10,7 +10,7 @@ import { switchPNGHandler } from "./handlers/SwitchPNGs";
 import { EventSubChannelRedemptionAddEvent } from "@twurple/eventsub-base";
 
 import { firstRedeem } from "../vip/handlers/FirstRedeem";
-import { luckyBoxHandler, updateRewards } from "./handlers/LuckyBoxHandler";
+import { luckyBoxHandler } from "./handlers/LuckyBoxHandler";
 import { collectPieceHandler } from "./handlers/CollectPieceHandler";
 import { timeoutSomebodyElse } from "./handlers/TimeoutSomebodyElse";
 

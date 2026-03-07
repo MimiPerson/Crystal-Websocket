@@ -6,6 +6,7 @@
  * and processes requests with rate limiting to prevent spam.
  */
 
+import type { BaseApiClient } from "@twurple/api";
 import { TwitchClass, userId } from "../../../core";
 import { extractYouTubeId } from "../../../utils/strings/stringFunctions";
 import { relayMessage } from "../../../integrations/websocket/websocket";
@@ -138,7 +139,7 @@ async function processSongRequests() {
         // Get username from either direct parameter or by looking up user ID
         let user = song.username;
         if (!user && song.uid) {
-            const userData = await apiClient?.asUser(userId, async (ctx) => {
+            const userData = await apiClient?.asUser(userId, async (ctx: BaseApiClient) => {
                 const userData = await ctx.users.getUserById(song.uid!);
                 return userData;
             });

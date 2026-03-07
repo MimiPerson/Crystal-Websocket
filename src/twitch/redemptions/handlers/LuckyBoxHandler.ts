@@ -1,7 +1,7 @@
 import { type EventSubChannelRedemptionAddEvent } from "@twurple/eventsub-base/lib/events/EventSubChannelRedemptionAddEvent";
 import { TwitchClass, userId } from "../../../core";
 import { promises } from "fs";
-import { ApiClient } from "@twurple/api";
+import { ApiClient, type BaseApiClient } from "@twurple/api";
 import { saveJSON } from "../../../utils/data/saveJSON";
 import { readJSON } from "../../../utils/data/readJSON";
 
@@ -33,12 +33,13 @@ export async function luckyBoxHandler(data: EventSubChannelRedemptionAddEvent) {
 
   const chances = rewards.chances.filter(chance => chance.active);
   const unredeemedKeys = rewards.keys.filter(key => !key.redeemed);
+
   if (!rewards || !chances || !unredeemedKeys) return;
 
 
   const { finalReward, rewardName, finalDM } = determineReward(chances, unredeemedKeys, user, rewards);
 
-  await sendRewardMessages(apiClient, user, rewardName, finalDM, data.rewardId, data.userId, unredeemedKeys, rewards, data);
+  await sendRewardMessages(apiClient, user, rewardName, finalDM, data.userId, data);
   await saveJSON("./jsonFiles/rewards.json", rewards, "LuckyBoxHandler.ts line 37");
 
 }
@@ -67,6 +68,7 @@ function determineReward(
       case 'key':
         if (unredeemedKeys.length > 0) {
           finalReward = unredeemedKeys[Math.floor(Math.random() * unredeemedKeys.length)];
+
           (finalReward as KeyReward).redeemed = true;
           (finalReward as KeyReward).redeemedBy = user;
           unredeemedKeys.splice(unredeemedKeys.indexOf(finalReward as KeyReward), 1);
@@ -92,6 +94,7 @@ function determineReward(
   }
 
   finalDM = finalDM.replace("%user%", user).replace("%key%", (finalReward as KeyReward)?.key || "");
+
   return { finalReward, rewardName, finalDM };
 }
 
@@ -100,10 +103,7 @@ async function sendRewardMessages(
   user: string,
   rewardName: string,
   finalDM: string,
-  rewardId: string,
   userID: string,
-  unredeemedKeys: KeyReward[],
-  rewards: Rewards,
   redemption: EventSubChannelRedemptionAddEvent
 ) {
   const chatReplies = {
@@ -112,21 +112,22 @@ async function sendRewardMessages(
     nothing: `@${user}, Sorry you got nothing this time T.T`
   };
   try {
-    await apiClient.asUser(userId, async (ctx) => {
-      await ctx.chat.sendChatMessage(userId, chatReplies[rewardName as keyof typeof chatReplies]);
-
-      if (rewardName === 'key') {
-        await ctx.channelPoints.updateCustomReward(userId, rewardId, {
-          prompt: `Game key: 5% (${unredeemedKeys.length} keys remaining) Random: 25% (${rewards.random.length} rewards remaining) Nothing: 70%`
-        });
+    await apiClient.asUser(userId, async (ctx: BaseApiClient) => {
+      const message = chatReplies[rewardName as keyof typeof chatReplies];
+      if (!message) {
+        console.error(`Invalid rewardName: ${rewardName}`);
+        return;
       }
+      await ctx.chat.sendChatMessage(userId, message);
+
+
       if (rewardName === 'random') {
         await redemption.updateStatus("CANCELED");
       }
 
-      if (rewardName !== 'nothing') {
+      if (rewardName !== 'nothing' && finalDM) {
         await ctx.whispers.sendWhisper(userId, userID, finalDM);
-
+        await updateRewards();
       }
     });
   } catch (error) {
@@ -141,7 +142,7 @@ export async function updateRewards() {
   const unredeemedKeys = rewards.keys.filter(key => !key.redeemed);
   const apiClient = (await TwitchClass.getTwitchListeners()).apiClient;
 
-  apiClient.asUser(userId, async (ctx) => {
+  apiClient.asUser(userId, async (ctx: BaseApiClient) => {
     await ctx.channelPoints.updateCustomReward(userId, rewardId, {
       prompt: `Game key: ${chances[0] && chances[0].chance || 0}% (${unredeemedKeys.length} keys remaining) Random: ${chances[1] && chances[1].chance || 0}% Nothing: ${chances[2] && chances[2].chance || 0}%`
     });

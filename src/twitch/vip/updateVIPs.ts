@@ -1,5 +1,9 @@
 import { promises as fs } from "fs";
-import { BaseApiClient } from "@twurple/api/lib/client/BaseApiClient";
+import type {
+  BaseApiClient,
+  HelixModerator,
+  HelixUserRelation,
+} from "@twurple/api";
 import { DailyData, VIPList } from "../../types/dailyData";
 import { TwitchClass, userId } from "../../core";
 import { readJSON } from "../../utils/data/readJSON";
@@ -42,7 +46,7 @@ function extractValidVipIds(vipList: VIPList): string[] {
 async function updateTwitchVips(vips: string[]): Promise<void> {
   const { apiClient } = await TwitchClass.getTwitchListeners();
 
-  await apiClient.asUser(userId, async (ctx) => {
+  await apiClient.asUser(userId, async (ctx: BaseApiClient) => {
     try {
       // Fetch current VIPs and moderators
       const currentVips = await getCurrentVips(ctx);
@@ -63,7 +67,7 @@ async function updateTwitchVips(vips: string[]): Promise<void> {
  */
 async function getCurrentVips(ctx: BaseApiClient) {
   const response = await ctx.channels.getVips(userId);
-  return response.data.map((v) => v.id);
+  return response.data.map((v: HelixUserRelation) => v.id);
 }
 
 /**
@@ -71,7 +75,7 @@ async function getCurrentVips(ctx: BaseApiClient) {
  */
 async function getModerators(ctx: BaseApiClient) {
   const response = await ctx.moderation.getModerators(userId);
-  return response.data.map((m) => m.userId);
+  return response.data.map((m: HelixModerator) => m.userId);
 }
 
 interface VipChanges {
